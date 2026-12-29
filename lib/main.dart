@@ -5,7 +5,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:logging/logging.dart';
-import 'package:zakstreamer/layout.dart';
+import 'package:app_links/app_links.dart';
+import 'background_service.dart';
+import 'statistics_service.dart';
+import 'favorite_notifications_service.dart';
+import 'pages/schedule_page.dart';
+import 'layout.dart';
 import 'page_manager.dart';
 import 'service_locator.dart';
 import 'package:flutter/services.dart';
@@ -65,13 +70,33 @@ class ZakStreamer extends StatefulWidget {
 }
 
 class _ZakStreamerState extends State<ZakStreamer> {
+  final navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<Uri>? _links;
   StreamSubscription? _notificationSubscription;
 
   @override
   void initState() {
     super.initState();
     getIt<PageManager>().init();
+    getIt<StatisticsService>().init();
     Notifications.requestPermission();
+    if (Platform.isAndroid) {
+      initializeBackgroundTasks().catchError(
+        (Object e) => Logger('Main').warning('Background tasks unavailable', e),
+      );
+      _links = AppLinks().uriLinkStream.listen((uri) {
+        if (uri.scheme != 'zakstreamer') return;
+        if (uri.host == 'play') getIt<PageManager>().play();
+        if (uri.host == 'schedule') {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(builder: (_) => const SchedulePage()),
+            );
+          });
+          WidgetsBinding.instance.ensureVisualUpdate();
+        }
+      });
+    }
 
     _notificationSubscription = Notifications.onNotificationTapped.stream
         .listen((payload) {
@@ -83,6 +108,9 @@ class _ZakStreamerState extends State<ZakStreamer> {
 
   @override
   void dispose() {
+    _links?.cancel();
+    getIt<StatisticsService>().dispose();
+    getIt<FavoriteNotificationsService>().dispose();
     _notificationSubscription?.cancel();
     getIt<PageManager>().dispose();
     super.dispose();
@@ -99,6 +127,7 @@ class _ZakStreamerState extends State<ZakStreamer> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Żak Streamer',
       theme: ThemeData(
         pageTransitionsTheme: PageTransitionsTheme(),

@@ -1,105 +1,93 @@
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:zakstreamer/pages/about_us.dart';
+import 'pages/about_us.dart';
+import 'package:zakstreamer/contact_page.dart';
 import 'package:zakstreamer/pages/home_page.dart';
 import 'package:zakstreamer/pages/schedule_page.dart';
-import 'package:zakstreamer/widgets/nav_bar_button.dart';
+import 'package:zakstreamer/statistics_page.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
 
   @override
-  State<MainLayout> createState() => MainLayoutState();
+  State<MainLayout> createState() => _MainLayoutState();
 }
 
-class MainLayoutState extends State<MainLayout> {
-  int currentPageIndex = 0;
-  final PageController pageController = PageController();
-  bool isNavigatingViaNavBar = false;
+class _MainLayoutState extends State<MainLayout> {
+  int _pageIndex = 2; // Start on Home
+  late PageController _pageController;
 
-  void navigateToPage(int index) async {
-    if (currentPageIndex == index) return;
-
-    setState(() {
-      currentPageIndex = index;
-      isNavigatingViaNavBar = true;
-    });
-    await pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOutSine,
-    );
-    isNavigatingViaNavBar = false;
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _pageIndex);
   }
 
   @override
   void dispose() {
-    pageController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
+
+  final List<Widget> _pages = [
+    const SchedulePage(),
+    const StatisticsPage(),
+    HomePage(),
+    const ContactPage(),
+    AboutUsPage(),
+  ];
+
+  final List<IconData> _icons = [
+    Icons.calendar_today_outlined,
+    Icons.bar_chart_outlined,
+    Icons.headphones_rounded,
+    Icons.phone_outlined,
+    Icons.more_horiz_outlined,
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageView(
-        controller: pageController,
+        controller: _pageController,
+        children: _pages,
         onPageChanged: (index) {
-          if (!isNavigatingViaNavBar) {
-            setState(() {
-              currentPageIndex = index;
-            });
-          }
+          setState(() => _pageIndex = index);
         },
-        children: [HomePage(), SchedulePage(), AboutUsPage()],
       ),
-      bottomNavigationBar: BottomAppBar(
-        padding: EdgeInsetsDirectional.all(0),
-        color: Theme.of(context).navigationBarTheme.backgroundColor,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Colors.grey, width: 1)),
-          ),
-          child: Flex(
-            direction: Axis.horizontal,
-            children: [
-              Flexible(
-                fit: FlexFit.tight,
-                child: NavBarButton(
-                  page: 0,
-                  currentPageIndex: currentPageIndex,
-                  onTap: () {
-                    navigateToPage(0);
-                  },
-                  icon: Icon(Icons.play_circle_rounded),
-                  label: "Streamer",
-                ),
+      bottomNavigationBar: AnimatedBottomNavigationBar.builder(
+        itemCount: _icons.length,
+        tabBuilder: (int index, bool isActive) {
+          final color = isActive ? Colors.tealAccent : Colors.grey;
+          // Middle button style
+          if (index == 2) {
+            return Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isActive ? Colors.tealAccent : Colors.grey[850],
               ),
-              Flexible(
-                fit: FlexFit.tight,
-                child: NavBarButton(
-                  page: 1,
-                  currentPageIndex: currentPageIndex,
-                  onTap: () {
-                    navigateToPage(1);
-                  },
-                  icon: Icon(Icons.list),
-                  label: "Ramówka",
-                ),
+              padding: const EdgeInsets.all(12),
+              child: Icon(
+                _icons[index],
+                color: isActive ? Colors.black : Colors.white,
+                size: 28,
               ),
-              Flexible(
-                fit: FlexFit.tight,
-                child: NavBarButton(
-                  page: 2,
-                  currentPageIndex: currentPageIndex,
-                  onTap: () {
-                    navigateToPage(2);
-                  },
-                  icon: Icon(Icons.info),
-                  label: "O nas",
-                ),
-              ),
-            ],
-          ),
+            );
+          }
+          // Regular button style
+          return Icon(_icons[index], size: 24, color: color);
+        },
+        activeIndex: _pageIndex,
+        gapLocation: GapLocation.none,
+        notchSmoothness: NotchSmoothness.verySmoothEdge,
+        leftCornerRadius: 32,
+        rightCornerRadius: 32,
+        onTap: (index) => _pageController.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
         ),
+        backgroundColor: Colors.black,
       ),
     );
   }

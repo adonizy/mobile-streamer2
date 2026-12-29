@@ -205,24 +205,21 @@ void main() {
       verifyNever(mockAudioPlayer.play());
     });
 
-    test('connection timeout triggers error event', () async {
-      // Arrange
-      final customEvents = <dynamic>[];
-      streamer.customEvent.listen((event) {
-        customEvents.add(event);
-      });
+    test('unknown media parent returns no children', () async {
+      expect(await streamer.getChildren('missing'), isEmpty);
+    });
 
-      // Act
+    testWidgets('a retry starts a fresh connection timeout', (tester) async {
+      final events = <dynamic>[];
+      final subscription = streamer.customEvent.listen(events.add);
       await streamer.play();
-
-      // Wait for connection timeout (10 seconds in real scenario)
-      // For testing, we just verify the play setup works
-      await Future.delayed(const Duration(milliseconds: 100));
-
-      // Assert: Verify play was initiated
-      verify(mockAudioPlayer.play()).called(1);
-      // The connection timer is set up during play()
-      expect(true, isTrue);
+      await tester.pump(const Duration(seconds: 6));
+      await streamer.play();
+      await tester.pump(const Duration(seconds: 5));
+      expect(events.where((event) => event['type'] == 'error'), isEmpty);
+      verify(mockAudioPlayer.play()).called(2);
+      await streamer.stop();
+      addTearDown(subscription.cancel);
     });
   });
 }

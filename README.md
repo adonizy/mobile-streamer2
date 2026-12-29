@@ -14,14 +14,18 @@ Zbudowana w Flutter z wykorzystaniem `just_audio` i `audio_service`.
 - Powiadomienia o błędach połączenia z możliwością wznowienia
 - Obsługa sterowania z poziomu powiadomień i ekranu blokady (MediaSession)
 - Obsługa Android Auto
+- Menu z ramówką, statystykami słuchania, odtwarzaczem, kontaktem i informacjami o radiu
+- Historia emisji, pasek postępu, udostępnianie i zgłaszanie problemów
+- Ulubione audycje i przypomnienia 30 oraz 5 minut przed startem. Android może opóźniać lub pomijać zadania w tle.
+- Skróty Androida do odtwarzania i ramówki
 
 ---
 
 ## Wymagania
 
-- Flutter SDK ≥ 3.x ([instrukcja instalacji](https://docs.flutter.dev/install/manual))
-- Android: Android Studio + Android SDK API 21+
-- iOS: Xcode 14+ (wymagany Mac)
+- Flutter SDK 3.47.9 ([instrukcja instalacji](https://docs.flutter.dev/install/manual))
+- Android: Android Studio + Android SDK API 36
+- iOS 14+: Xcode 14+ (wymagany Mac)
 - Ruby + Bundler (tylko dla Fastlane / CI)
 
 ---

@@ -29,6 +29,7 @@ class Streamer extends BaseAudioHandler {
   bool _bufferingErrorActive = false;
   StreamSubscription? _playbackEventSubscription;
 
+  Duration _currentProgress = Duration.zero;
   final mediaLibrary = MediaLibrary();
 
   Streamer({AudioPlayer? audioPlayer}) {
@@ -138,6 +139,7 @@ class Streamer extends BaseAudioHandler {
             ProcessingState.ready: AudioProcessingState.ready,
           }[_audioPlayer.processingState]!,
           playing: playing,
+          updatePosition: _currentProgress,
         ),
       );
     });
@@ -155,6 +157,19 @@ class Streamer extends BaseAudioHandler {
           mediaItem.add(currentItem.copyWith(title: title, artist: artist));
         }
       }
+    } else if (name == 'updateProgress') {
+      final elapsedSeconds = extras?['elapsedSeconds'] as int?;
+      final totalSeconds = extras?['totalSeconds'] as int?;
+
+      if (elapsedSeconds != null && totalSeconds != null) {
+        final duration = Duration(seconds: totalSeconds);
+        _currentProgress = Duration(seconds: elapsedSeconds);
+
+        final currentItem = mediaItem.value;
+        if (currentItem != null) {
+          mediaItem.add(currentItem.copyWith(duration: duration));
+        }
+      }
     }
   }
 
@@ -163,6 +178,7 @@ class Streamer extends BaseAudioHandler {
     customEvent.add({'type': 'clear_error'});
     _bufferingErrorActive = false; // Reset flag
     _isConnecting = true;
+    _connectionTimer?.cancel();
     _connectionTimer = Timer(const Duration(seconds: 10), () {
       if (_isConnecting) {
         _isConnecting = false;
@@ -209,7 +225,8 @@ class Streamer extends BaseAudioHandler {
     String parentMediaId, [
     Map<String, dynamic>? options,
   ]) async {
-    final mediaChildren = mediaLibrary.items[parentMediaId]!;
+    final mediaChildren =
+        mediaLibrary.items[parentMediaId] ?? const <MediaItem>[];
     return mediaChildren;
   }
 

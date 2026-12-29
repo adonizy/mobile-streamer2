@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:zakstreamer/widgets/play_button.dart';
 import 'package:zakstreamer/widgets/now_playing_widget.dart';
+import 'package:zakstreamer/widgets/primary_text_button.dart';
+
+import 'package:zakstreamer/pages/recently_played_page.dart';
 import 'package:zakstreamer/widgets/error_banner.dart';
 import 'package:zakstreamer/page_manager.dart';
 import 'package:zakstreamer/service_locator.dart';
@@ -61,20 +64,29 @@ class HomePageLandscape extends HomePage {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            const SizedBox(height: 140, child: NowPlayingWidget()),
-            FittedBox(
-              fit: BoxFit.fitWidth,
-              child: Text(
-                'Wciśnij Kropkę, aby włączyć alternatywę.',
-                style: Theme.of(context).textTheme.bodyMedium,
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              const Expanded(
+                child: SingleChildScrollView(child: NowPlayingWidget()),
               ),
-            ),
-          ],
+              FittedBox(
+                fit: BoxFit.fitWidth,
+                child: Text(
+                  'Wciśnij Kropkę, aby włączyć alternatywę.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              const PrimaryTextButton(
+                icon: Icons.history,
+                label: 'OSTATNIO GRANE',
+                route: RecentlyPlayedPage(),
+              ),
+            ],
+          ),
         ),
-        const PlayButton(),
+        const Flexible(child: PlayButton()),
       ],
     );
   }
@@ -88,7 +100,7 @@ class HomePagePortrait extends HomePage {
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        const SizedBox(height: 140, child: NowPlayingWidget()),
+        const SizedBox(height: 200, child: NowPlayingWidget()),
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: FittedBox(
@@ -99,7 +111,13 @@ class HomePagePortrait extends HomePage {
             ),
           ),
         ),
-        const PlayButton(),
+        const Flexible(child: PlayButton()),
+
+        const PrimaryTextButton(
+          icon: Icons.history,
+          label: 'OSTATNIO GRANE',
+          route: RecentlyPlayedPage(),
+        ),
       ],
     );
   }
